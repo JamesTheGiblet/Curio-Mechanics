@@ -20,16 +20,18 @@ nav a:hover{border-color:currentColor}
 h1{font-size:var(--t);line-height:.86;margin-left:-.05em}
 h1 span{display:block;text-transform:uppercase}
 .title p{font-size:clamp(19px,2vw,30px);font-weight:600;margin-top:.8em}
-.sky{position:absolute;top:calc(var(--t)*-.12);left:calc(var(--pad) + var(--t)*4.5);display:flex;align-items:center;gap:calc(var(--t)*.16)}
-.sky img{height:calc(var(--t)*1.02);width:auto;max-width:none;animation:bob 4s ease-in-out infinite alternate}
-.sky img:nth-child(2){animation-delay:-1.5s}.sky img:nth-child(3){animation-delay:-2.8s;height:calc(var(--t)*.94)}
-@keyframes bob{to{transform:translateY(calc(var(--t)*-.07)) rotate(1.5deg)}}
+.sky{--t:min(10.4vw,21svh);position:absolute;z-index:0;top:calc(84px - var(--t)*.02);left:calc(var(--pad) + var(--t)*4.5);display:flex;align-items:center;gap:calc(var(--t)*.1)}
+.sky img{height:calc(var(--t)*.78);width:auto;max-width:none}
+.sky.live{inset:0;display:block}
+.sky.live img{position:absolute;left:0;top:0;height:calc(var(--t)*1.12);will-change:transform}
+.title,.crowd{z-index:1}
+#motion{margin-top:18px}
+.track{position:relative;overflow:hidden;background:var(--bg);height:min(150px,30vw)}
+.track img{position:absolute;bottom:0;left:0;height:86%;width:auto;max-width:none;transform:translateX(12vw);will-change:transform}
 .crowd{position:relative;width:calc(100*var(--u));height:calc(47*var(--u));margin-top:calc(-15*var(--u));left:50%;margin-left:calc(-50*var(--u));flex:none}
 .crowd span{position:absolute;left:calc(var(--x)*var(--u));bottom:calc(var(--b)*var(--u));width:calc(var(--w)*var(--u))}
 .crowd img{position:relative;width:100%}
 .crowd .st::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:16%;background:radial-gradient(closest-side,rgb(90 55 0/.5),transparent)}
-.crowd .fl{animation:hover 5s ease-in-out infinite alternate;animation-delay:calc(var(--x)*-.13s)}
-@keyframes hover{to{transform:translateY(calc(-1.3*var(--u))) rotate(1.2deg)}}
 
 .intro{background:var(--ink);color:#fff;padding:clamp(56px,9vw,130px) var(--pad)}
 .intro p{font-size:clamp(25px,3.5vw,50px);font-weight:600;line-height:1.18;max-width:25em;letter-spacing:-.015em;text-wrap:pretty}
@@ -87,7 +89,8 @@ footer p:last-child{margin-left:auto;max-width:32em;font-size:15px;color:#c9cac7
 
 @media(max-width:860px){
   .hero{--u:1.75vw;min-height:0}
-  .title{--t:11.2vw}
+  .title,.sky{--t:11.2vw}
+  .sky.live img{height:calc(var(--t)*1.35)}
   .crowd{margin-top:calc(-9*var(--u))}
   .stage h2{top:4svh}
   .stage canvas,.fall{top:44%;width:min(100vw,66svh)}
@@ -108,4 +111,4 @@ footer p:last-child{margin-left:auto;max-width:32em;font-size:15px;color:#c9cac7
   .bench ul,ol{grid-template-columns:1fr}
   nav{gap:14px;font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.crowd .fl,.sky img{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{display:none}}
