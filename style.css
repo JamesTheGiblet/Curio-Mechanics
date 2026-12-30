@@ -28,6 +28,7 @@ h1 span{display:block;text-transform:uppercase}
 #motion{margin-top:18px}
 .track{position:relative;overflow:hidden;background:var(--bg);height:min(150px,30vw)}
 .track img{position:absolute;bottom:0;left:0;height:86%;width:auto;max-width:none;transform:translateX(12vw);will-change:transform}
+.track[data-run=loco]{height:min(210px,40vw)}
 .crowd{position:relative;width:calc(100*var(--u));height:calc(47*var(--u));margin-top:calc(-15*var(--u));left:50%;margin-left:calc(-50*var(--u));flex:none}
 .crowd span{position:absolute;left:calc(var(--x)*var(--u));bottom:calc(var(--b)*var(--u));width:calc(var(--w)*var(--u))}
 .crowd img{position:relative;width:100%}
@@ -66,6 +67,13 @@ figcaption{padding:16px clamp(16px,2vw,28px) 20px;font-weight:550;line-height:1.
 .bench ul{list-style:none;padding:0;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(36px,4vw,60px) clamp(16px,2vw,28px)}
 .bench li{display:flex;flex-direction:column;align-items:flex-start}
 .bench img{width:100%;aspect-ratio:8/7;object-fit:cover}
+.bench .whole.moving{object-fit:contain}
+.bench .arena{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px,4vw,60px);align-items:center;background:#54525c;color:#fff}
+.arena>div{padding:28px clamp(20px,3vw,44px) 28px 0}
+.arena img{aspect-ratio:13/10}
+.arena dl{display:grid;gap:14px;margin:22px 0 10px}
+.arena button{color:#fff;border-color:#fff}.arena button:hover,.arena button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.arena :focus-visible{outline-color:#fff}
 .bench h3{font-size:clamp(23px,2.3vw,34px);margin:18px 0 6px}
 .bench p{flex:1;max-width:32em}
 button{font:650 16px/1 Archivo,Arial,sans-serif;color:var(--ink);background:none;border:2px solid var(--ink);padding:0 18px;min-height:44px;margin-top:14px;cursor:pointer}
@@ -101,6 +109,7 @@ footer p:last-child{margin-left:auto;max-width:32em;font-size:15px;color:#c9cac7
   .plates .motion img,.plates .detail img{flex:none;height:auto}
   .detail.contain img{max-height:90vw}
   .bench ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bench .arena{display:block}.arena>div{padding:22px 20px 26px}
   .top,.maker{grid-template-columns:1fr}
   ol{grid-template-columns:1fr 1fr;row-gap:20px}
   .press{max-width:420px;justify-self:start}

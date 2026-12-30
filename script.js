@@ -62,6 +62,7 @@
     button.addEventListener('click', () => {
       const img = button.closest('li').querySelector('img');
       const on = button.getAttribute('aria-pressed') !== 'true';
+      img.classList.toggle('moving', on);
       img.src = on ? img.dataset.move : img.dataset.still;
       button.setAttribute('aria-pressed', on);
       button.textContent = on ? 'Back to the picture' : button.dataset.on;
@@ -98,6 +99,7 @@
   const habits = {
     scuttle: { stride: .72, rest: [.4, 1.5], dash: [1.2, 3.5], turn: .35 },
     mochi: { stride: 1.5, rest: [.8, 2.2], dash: [1.5, 4], turn: .3 },
+    loco: { stride: .5, rest: [.5, 1.2], dash: [7, 14], turn: 0, oneWay: true },
     rumble: { stride: 2.1, rest: [.6, 1.4], dash: [2.5, 6], turn: .15 }
   };
   const between = ([a, b]) => a + Math.random() * (b - a);
@@ -105,6 +107,8 @@
     track, img: track.firstElementChild, name: track.dataset.run, habit: habits[track.dataset.run],
     x: innerWidth * .12, dir: 1, moving: false, timer: .3, panic: 0
   }));
+  // The train only goes forwards, which is to the left. It leaves one side and comes back on the other.
+  for (const r of runners) if (r.habit.oneWay) { r.x = innerWidth * .45; r.dir = -1; }
 
   const visible = new Set();
   const seen = new IntersectionObserver(entries => {
@@ -167,7 +171,7 @@
     const gap = pointer.x - (r.x + w / 2);
     const near = pointer.y > box.top - 40 && pointer.y < box.bottom + 40 && Math.abs(gap) < w * .5 + 90;
     if (near && !r.panic) {           // bolt away from the cursor
-      r.dir = gap > 0 ? -1 : 1;
+      if (!r.habit.oneWay) r.dir = gap > 0 ? -1 : 1;
       r.panic = 1.4;
       r.timer = 1.8;
       pose(r, true);
@@ -183,7 +187,7 @@
     }
     if (r.moving) r.x += r.dir * w * r.habit.stride * (r.panic ? 2 : 1) * dt;
     if (r.x > W + 20) { r.x = W + 20; r.dir = -1; }      // off the edge, so come back
-    if (r.x < -w - 20) { r.x = -w - 20; r.dir = 1; }
+    if (r.x < -w - 20) { if (r.habit.oneWay) r.x = W + 19; else { r.x = -w - 20; r.dir = 1; } }
     if (!r.moving && (r.x > W - w || r.x < 0)) r.timer = 0;
     r.img.style.transform = `translateX(${r.x}px) scaleX(${-r.dir})`;
   };
