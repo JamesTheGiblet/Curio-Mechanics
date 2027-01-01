@@ -151,9 +151,18 @@ html=f'''<!DOCTYPE html>
   </ul>
 </section>
 {track("mochi","#f3f3f0")}
+<section class="fitted" id="fitted">
+  <div class="top"><h2>Printed and fitted</h2>
+  <p>These are photos, not renders. Before the robots, we upgraded the Ender 3 that prints them. All three parts are our own designs in green PETG, and the test cube afterwards came out spot on.</p></div>
+  <div class="photos">
+    <figure><img src="assets/photos/fan-mask.webp" {size("photos/fan-mask.webp")} loading="lazy" alt="Photo of a green 3D-printed fan mask with pointed horns and the CM mark in the middle, fitted to a printer"><figcaption><b>Fan hood and mask</b> Cools the hotend and the print, with horns for good measure.</figcaption></figure>
+    <figure><img src="assets/photos/x-tensioner.webp" {size("photos/x-tensioner.webp")} loading="lazy" alt="Photo of a green 3D-printed belt tensioner with a ribbed knob on the end of a printer rail"><figcaption><b>X belt tensioner</b> The first one hit a steel plate. Version 0.2 fits.</figcaption></figure>
+    <figure><img src="assets/photos/y-tensioner.webp" {size("photos/y-tensioner.webp")} loading="lazy" alt="Photo of a green 3D-printed belt tensioner with the CM mark, holding the belt pulley under the printer bed"><figcaption><b>Y belt tensioner</b> Turn the knob to tighten the belt that moves the bed.</figcaption></figure>
+  </div>
+</section>
 <section class="progress" id="progress">
-  <div class="top"><h2>First off the printer</h2>
-  <p>Scuttle’s first prototype is being printed now, and its first test pieces fit. The other robots are 3D designs that haven’t been built yet. Every picture here is rendered from the 3D models, and the animations show the idea, not a recording.</p></div>
+  <div class="top"><h2>First robot off the printer</h2>
+  <p>Scuttle’s first prototype is being printed now, and its first test pieces fit. The other robots are 3D designs that haven’t been built yet. Apart from the printer photos above, every picture is rendered from the 3D models, and the animations show the idea, not a recording.</p></div>
   <ol>
     <li class="now"><b>V0.1</b><h3>First prototype</h3><p>Print every part, do a trial build and write down every misfit.</p><em>Printing now</em></li>
     <li><b>V0.2</b><h3>Mechanical fixes</h3><p>Fix and reprint each misfit until both cranks turn freely.</p></li>

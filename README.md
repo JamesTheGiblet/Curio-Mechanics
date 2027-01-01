@@ -16,6 +16,7 @@ The words and the list of robots are in `tools/page.py`. Don't edit `index.html`
 | `assets/studio/`, `assets/motion/` | Studio pictures and animations |
 | `assets/cut/`, `assets/detail/` | Cut-out robots and close-ups |
 | `assets/roam/` | Robots that fly and run around the page |
+| `assets/photos/` | Photos of real printed parts |
 | `assets/logo-mark.svg` | The CM mark |
 
 © 2026 Curio Mechanics. The Archivo typeface is used under the SIL Open Font License.
