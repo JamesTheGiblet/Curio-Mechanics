@@ -6,13 +6,9 @@
 
 It only reads the robots folder. The pull-apart scenes, cut-outs and running robots are rendered
 from the Blender files separately, so it only warns when those models have changed.
-To redo a robot's pictures anyway, name it:  python tools/update.py kip
 """
-import os
-import re
-import sys
+import os, re, sys
 from concurrent.futures import ProcessPoolExecutor
-
 from PIL import Image, ImageSequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,9 +17,9 @@ SOURCE = os.path.join(os.path.dirname(SITE), "Cybot Robot")
 ROBOTS = os.path.join(SOURCE, "robots")
 OUT = os.path.join(SITE, "assets")
 W, H = 1200, 1050            # bench pictures are 8:7
-LEFT = (0, 0, 540, 480)      # the left-hand scene of a split animation
 
 # name on the site: (folder, hero picture, animation, keep every nth frame, crop box)
+LEFT = (0, 0, 540, 480)      # the left-hand scene of a split animation
 PICTURES = {
     "scuttle": ("scuttle", "scuttle_hero.png", "scuttle_walk.gif", 1, None),
     "rollo": ("rollo", "rollo_hero.png", "rollo_roll.gif", 1, None),
@@ -32,8 +28,6 @@ PICTURES = {
     "tiltwhirl": ("tiltwhirl", "tiltwhirl_hero.png", "tiltwhirl_moves.gif", 1, None),
     "bloom": ("arachnobloom", "bloom_hero.png", "bloom_moves.gif", 1, None),
     "hurdle": ("hurdle", "hurdle_hero.png", "hurdle_change.gif", 1, None),
-    "sproing": ("sproing", "sproing_hero.png", "sproing_hop.gif", 1, None),
-    "scritch": ("scritch", "scritch_hero.png", "scritch_unfolds.gif", 1, None),
     "kip": ("kip", "kip_hero.png", "kip_swing.gif", 2, None),
     "sherpa": ("sherpa", "sherpa_hero.png", "sherpa_run.gif", 2, None),
     "tinker": ("tinker", "tinker_hero.png", "tinker_run.gif", 2, None),
@@ -64,15 +58,14 @@ PICTURES = {
     "battlebots": ("battle_bots", "battlebots_hero.png", "battlebots_moves.gif", 1, None),
 }
 FEATURED = ("scuttle", "rollo", "wriggle", "tumble", "tiltwhirl", "bloom")
-NOT_SHOWN = {"cybot"}        # a fan-made design, so not shown as an original
-# Robots whose picture is too tall or wide for a bench card, so its backdrop gets extended
-EXTEND = ("limpet", "augie", "wag", "loco", "hipster", "mojo", "skitter", "kip", "hurdle", "scritch", "sproing")
-# Site pictures rendered straight from the Blender models
-MODELS = {n: os.path.join("pull", n, "00.webp") for n in FEATURED}
-MODELS.update({n: os.path.join("roam", n + ".webp") for n in ("mochi", "rumble", "loco", "vesper", "zephyr")})
+WIDE = FEATURED + ("hurdle", "battlebots")       # shown in other shapes, so left as they are
+NOT_SHOWN = {"cybot"}                             # fan-made design, so not shown as an original
+# Models used for the pull-apart scenes and the robots that run or fly around the page
+MODELS = {n: ("pull", n + "/00.webp") for n in FEATURED}
+MODELS.update({n: ("roam", n + ".webp") for n in ("mochi", "rumble", "loco", "vesper", "zephyr")})
 
 
-def extend(i):
+def fit(i):
     """Fit a picture to 8:7 by stretching out the plain backdrop at its edges."""
     s = min(W / i.width, H / i.height)
     i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS)
@@ -92,8 +85,8 @@ def extend(i):
 def still(name):
     folder, hero = PICTURES[name][:2]
     i = Image.open(os.path.join(ROBOTS, folder, hero)).convert("RGB")
-    if name in EXTEND:
-        i = extend(i)
+    if name not in WIDE and abs(i.width / i.height - W / H) > .2 or name in ("mojo", "hipster", "kip"):
+        i = fit(i)
     i.save(os.path.join(OUT, "studio", name + ".webp"), quality=84, method=6)
     return name + " picture"
 
@@ -106,7 +99,7 @@ def moving(name):
         g = g.convert("RGB")
         g.thumbnail((900, 900))
         g.save(out + ".webp", quality=82)
-        return name + " second picture"
+        return name + " picture 2"
     frames, times = [], []
     for k, f in enumerate(ImageSequence.Iterator(g)):
         ms = f.info.get("duration", 50)
@@ -129,7 +122,8 @@ def newer(src, dst):
 def main():
     if not os.path.isdir(ROBOTS):
         sys.exit("Can't find the robots folder: " + ROBOTS)
-    force, jobs, notes = set(sys.argv[1:]), [], []
+    force = set(sys.argv[1:])        # name a robot to redo its pictures anyway
+    jobs, notes = [], []
     for n, (folder, hero, anim, *_) in PICTURES.items():
         for make, f, kind in ((still, hero, "studio"), (moving, anim, "motion")):
             src = os.path.join(ROBOTS, folder, f)
@@ -139,28 +133,27 @@ def main():
                 jobs.append((make, n))
     with ProcessPoolExecutor(3) as pool:
         for r in [pool.submit(f, n) for f, n in jobs]:
-            print("updated", r.result(), flush=True)
+            print("updated", r.result())
     if not jobs:
         print("pictures: nothing new")
 
     sys.path.insert(0, HERE)
-    import page  # noqa: F401  (importing it writes index.html)
+    import page  # noqa: F401  writes index.html
     print("index.html rebuilt")
 
-    with open(os.path.join(SOURCE, "README.md"), encoding="utf-8") as f:
-        listed = set(re.findall(r"\]\(robots/([^/)]+)/", f.read()))
-    folders = {d for d in os.listdir(ROBOTS) if os.path.isdir(os.path.join(ROBOTS, d))}
+    listed = set(re.findall(r"\]\(robots/([^/)]+)/", open(os.path.join(SOURCE, "README.md"), encoding="utf-8").read()))
     shown = {v[0].split("/")[0] for v in PICTURES.values()} | NOT_SHOWN
     for n in sorted(listed - shown):
         print("NOT ON THE SITE:", n)
-    for n in sorted(shown - listed):
-        print("ON THE SITE BUT NO LONGER LISTED:", n)
-    for n in sorted(folders - listed - shown):
+    for n in sorted(set(os.listdir(ROBOTS)) - listed - shown):
         print("idea only, not in the robots README:", n)
-    for n, f in MODELS.items():
-        blend = os.path.join(ROBOTS, PICTURES[n][0], n + ".blend")
-        if os.path.exists(blend) and newer(blend, os.path.join(OUT, f)):
-            notes.append(f"{n}: the Blender model is newer than {f}")
+    for n in sorted(shown - listed - NOT_SHOWN):
+        print("ON THE SITE BUT NO LONGER LISTED:", n)
+    for n, (kind, f) in MODELS.items():
+        folder = os.path.join(ROBOTS, PICTURES[n][0])
+        blend = os.path.join(folder, n + ".blend")
+        if os.path.exists(blend) and newer(blend, os.path.join(OUT, kind, f)):
+            notes.append(f"{n}: the Blender model is newer than its {kind} pictures")
     for t in notes:
         print("note:", t)
 

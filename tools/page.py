@@ -1,5 +1,4 @@
-"""Writes index.html. Run update.py instead: it refreshes the pictures first."""
-import json
+"""Writes index.html. Run update.py instead of this: it refreshes the pictures first."""
 import os
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)).replace("\\","/")+"/"
@@ -36,6 +35,8 @@ six=[
  "bloom_closed","Shut, the legs become part of the ball. The battery sits low, so it rocks back upright.","contain","purple and cream robot with open petals standing on four curved legs"),
 ]
 # name widths in em, measured in the browser
+W=dict(scuttle=1,rollo=1,wriggle=1,tumble=1,tiltwhirl=1,bloom=1)
+import json
 W=json.load(open(HERE+"name_widths.json"))
 def bg(i):
     c=Image.open(P+f"assets/motion/{i}-still.webp").convert("RGB").getpixel((4,4));return ' whole" style="--m:#%02x%02x%02x">'%c
@@ -61,9 +62,6 @@ def robot(k,r):
   </div>
 </section>'''
 bench=[
-("hurdle","Hurdle","A furious little taxi. His wheels tip flat and become propellers, so he can fly over the traffic.","See him take off"),
-("sproing","Sproing","A clockwork frog. One motor winds his spring, then he leaps and steers by swinging a heavy fly.","See him hop"),
-("scritch","Scritch","A violin that unfolds into a grasshopper, then pretends to fiddle with his own back leg.","See him unfold"),
 ("kip","Kip","A trapeze robot who kicks his legs to work his own swing. His face is a little screen.","See him swing"),
 ("sherpa","Sherpa","Climbs stairs one step at a time, and stays level so his tray doesn’t tip.","See him climb"),
 ("tinker","Tinker","A small rover who swaps his own tools: gripper, scoop, pusher and pen holder.","See him swap"),
@@ -95,7 +93,7 @@ bench=[
 def track(i,c):
     return f'<div class="track" data-run="{i}" style="--bg:{c}" aria-hidden="true"><img src="assets/roam/{i}-still.webp" {size(f"roam/{i}-still.webp")} alt=""></div>'
 def tall(i):
-    if i not in("loco","mojo","hipster","kip","sherpa","tinker","morph","hurdle","sproing","scritch"):return ""
+    if i not in("loco","mojo","hipster","kip","sherpa","tinker","morph"):return ""
     c=Image.open(P+f"assets/motion/{i}.webp").convert("RGB").getpixel((4,4));return ' class="whole" style="background:#%02x%02x%02x"'%c
 def card(b):
     i,n,t,v=b
@@ -136,14 +134,17 @@ html=f'''<!DOCTYPE html>
   <div class="crowd" role="img" aria-label="Fifteen robots crowded together: walkers, rollers, a boxer, a bunny, a motorcycle, a raptor, with four flying machines overhead">{"".join(map(cr,crowd))}</div>
 </section>
 <section class="intro">
-  <p>Forty original robots, designed to be 3D printed and built at home. Keep scrolling and the first six come apart in front of you, down to the last screw.</p>
+  <p>Thirty-eight original robots, designed to be 3D printed and built at home. Keep scrolling and the first six come apart in front of you, down to the last screw.</p>
 </section>
 {track("scuttle","#cfe07a")}
 {"".join(robot(k,r) for k,r in enumerate(six))}
 {track("loco","#f6b25a")}
 <section class="bench" id="bench">
   <h2>On the bench</h2>
-  <ul>{"".join(map(card,bench))}
+  <ul>
+    <li class="arena taxi"><img src="assets/studio/hurdle.webp" data-still="assets/studio/hurdle.webp" data-move="assets/motion/hurdle.webp" {size("studio/hurdle.webp")} loading="lazy" alt="Angry yellow taxi robot, shown driving on four wheels and flying with the wheels tipped flat">
+      <div><h3>Hurdle</h3><p>A furious little taxi with no patience for traffic. His wheels tip flat and become propellers, so he can fly over whatever is in his way.</p>
+      <button type="button" id="see-hurdle" aria-pressed="false" data-on="See him take off" aria-label="See him take off: Hurdle">See him take off</button></div></li>{"".join(map(card,bench))}
     <li class="arena"><img src="assets/studio/battlebots.webp" data-still="assets/studio/battlebots.webp" data-move="assets/motion/battlebots.webp" {size("studio/battlebots.webp")} loading="lazy" alt="Four small battle robots: yellow, green, red and blue">
       <div><h3>Battle bots</h3><p>Four mini fighters on one shared drive base. Build one, then swap the weapon or start a war.</p>
       <dl><div><dt>Tipper</dt><dd>gets underneath and lifts</dd></div><div><dt>Bonker</dt><dd>brings down the hammer</dd></div><div><dt>Snapper</dt><dd>grabs with crocodile jaws</dd></div><div><dt>Whirl</dt><dd>spins its whole body</dd></div></dl>
@@ -151,18 +152,9 @@ html=f'''<!DOCTYPE html>
   </ul>
 </section>
 {track("mochi","#f3f3f0")}
-<section class="fitted" id="fitted">
-  <div class="top"><h2>Printed and fitted</h2>
-  <p>These are photos, not renders. Before the robots, we upgraded the Ender 3 that prints them. All three parts are our own designs in green PETG, and the test cube afterwards came out spot on.</p></div>
-  <div class="photos">
-    <figure><img src="assets/photos/fan-mask.webp" {size("photos/fan-mask.webp")} loading="lazy" alt="Photo of a green 3D-printed fan mask with pointed horns and the CM mark in the middle, fitted to a printer"><figcaption><b>Fan hood and mask</b> Cools the hotend and the print, with horns for good measure.</figcaption></figure>
-    <figure><img src="assets/photos/x-tensioner.webp" {size("photos/x-tensioner.webp")} loading="lazy" alt="Photo of a green 3D-printed belt tensioner with a ribbed knob on the end of a printer rail"><figcaption><b>X belt tensioner</b> The first one hit a steel plate. Version 0.2 fits.</figcaption></figure>
-    <figure><img src="assets/photos/y-tensioner.webp" {size("photos/y-tensioner.webp")} loading="lazy" alt="Photo of a green 3D-printed belt tensioner with the CM mark, holding the belt pulley under the printer bed"><figcaption><b>Y belt tensioner</b> Turn the knob to tighten the belt that moves the bed.</figcaption></figure>
-  </div>
-</section>
 <section class="progress" id="progress">
-  <div class="top"><h2>First robot off the printer</h2>
-  <p>Scuttle’s first prototype is being printed now, and its first test pieces fit. The other robots are 3D designs that haven’t been built yet. Apart from the printer photos above, every picture is rendered from the 3D models, and the animations show the idea, not a recording.</p></div>
+  <div class="top"><h2>First off the printer</h2>
+  <p>Scuttle’s first prototype is being printed now, and its first test pieces fit. The other robots are 3D designs that haven’t been built yet. Every picture here is rendered from the 3D models, and the animations show the idea, not a recording.</p></div>
   <ol>
     <li class="now"><b>V0.1</b><h3>First prototype</h3><p>Print every part, do a trial build and write down every misfit.</p><em>Printing now</em></li>
     <li><b>V0.2</b><h3>Mechanical fixes</h3><p>Fix and reprint each misfit until both cranks turn freely.</p></li>
